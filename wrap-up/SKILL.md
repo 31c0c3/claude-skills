@@ -13,7 +13,7 @@ Closing loses the chat; files and commits stay.
    something started, asked or promised and not finished:
    - a request not done or half done
    - a proposal or question waiting on my answer; an offer I never
-     answered, such as `commit` or `distill`
+     answered, such as `commit`
    - a background task, agent or loop still running
    - our changes uncommitted: `git status --short` in each repo touched
    - a branch, worktree or temp file made for this session
@@ -22,6 +22,11 @@ Closing loses the chat; files and commits stay.
    **Session:** one line: what it was about and what got done.
    **Left:** each loose end, costliest to lose first: what it is and the
    action that closes it. Omit it when there's none.
+   **Suggested:** optional, never a loose end: `distill` when the session
+   left lessons, `simplify` when it changed code, `code-review` when code
+   waits to be committed, `writing-for-agents` when a `.md`, docstring or
+   comment changed without it, one line each on why.
+   Omit it when none fits.
    **Bottom line:** the verdict alone, on its own line after a blank line,
    exactly one of:
    - `✓ Safe to close`
