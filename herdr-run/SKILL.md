@@ -1,24 +1,21 @@
 ---
 name: herdr-run
-description: Inside Herdr (HERDR_ENV=1): a command in the right pane (herdr-exec), or Claude in a new tab or split (a reviewer). Load it before the full herdr skill, which covers the rest.
+description: Inside Herdr (HERDR_ENV=1): the user watching your commands live in the right pane (herdr-mirror), or Claude in a new tab or split (a reviewer). Load it before the full herdr skill, which covers the rest.
 ---
 
 # Herdr run
 
-## A command in the right pane
+## Commands mirrored in the right pane
 
 ```sh
-herdr-exec right '<command>'
+herdr-mirror commands on    # the user asks to watch your commands
+herdr-mirror commands off   # the user asks to stop
 ```
 
-Finds the shell pane to the right of yours, or splits one, shows the command there live, then prints its full output and exits with its code.
+The `commands` pane right of yours shows each Bash command you run, live, with its output and `exit N` on failure. A project hook may have opened it already. Run commands as plain Bash calls: the mirror is automatic.
 
-Once the user asks to watch a run, every long or noisy command of the session goes here: runs, syncs, installs, tests, scratch scripts. Quick checks (`ls`, `grep`, `git status`) stay in your own shell.
-
-- A run that may take over 2 minutes: Bash `run_in_background: true`, and its exit arrives as a notification.
-- While the pane is busy, a run goes to your own shell instead and its output starts with `(<pane> busy: ran here)`. Tell the user it ran unseen.
-- The pane is narrow: one step per call, relative paths.
-- A script you write for the pane prints a short line before each slow step (`flush=True` in Python), so the user sees it working, and one item per line to fit the pane, addresses in full. A filter piped after it flushes per line too, as `grep --line-buffered`: into `herdr-exec`'s pipe a plain one holds every line until the run ends.
+- The pane is narrow: one step per call.
+- A script you write for the pane prints a short line before each slow step (`flush=True` in Python), so the user sees it working, and one item per line to fit the pane, addresses in full. A filter piped after it flushes per line too, as `grep --line-buffered`.
 
 ## Claude in a new tab or split
 
@@ -36,4 +33,4 @@ Sessions, workspaces, renames, moving panes, driving an existing agent: load the
 
 ## Editing the scripts
 
-Both live in `~/Library/Mobile Documents/com~apple~CloudDocs/Productivity/`, symlinked from `~/.local/bin/`, so an edit there is live at once.
+`herdr-agent` lives in `~/Library/Mobile Documents/com~apple~CloudDocs/Productivity/`, symlinked from `~/.local/bin/`, so an edit there is live at once. `herdr-mirror` is a real file in `~/.local/bin/`: Claude Code ignores a shell prefix that resolves into a directory the session can write.
