@@ -1,0 +1,65 @@
+#!/bin/zsh -f
+# herdr-mirror: show a Claude session's commands live in a Herdr pane to its right; Claude runs them itself.
+#   herdr-mirror commands [on|off]    from Claude's pane: toggle the commands pane
+#   herdr-mirror '<command>'          Claude Code's CLAUDE_CODE_SHELL_PREFIX
+#   herdr-mirror title                Claude Code's PreToolUse hook for Bash: keeps the call's description
+#                                     as the command's title in the pane
+#   herdr-mirror watch <pane>         the pane's own loop, started by the toggle
+# Commands are mirrored only while the commands pane is open, else run untouched.
+# Must be a real file outside any directory an agent session can write, or Claude Code ignores it.
+dir=~/.cache/herdr-mirror
+key=${HERDR_PANE_ID//:/-}
+log=$dir/$key.log
+
+case $1 in
+commands)
+  # while the pane runs, its id is in $dir/<Claude pane>.pane
+  [[ -n $HERDR_PANE_ID ]] || { echo "not in a Herdr pane"; exit 2 }
+  mkdir -p -m 700 $dir || exit 2
+  state=$dir/$key.pane
+  if [[ -r $state ]] && pane=$(<$state) && herdr pane get $pane >/dev/null 2>&1; then
+    [[ $2 == on ]] || herdr pane close $pane >/dev/null
+    exit
+  fi
+  [[ $2 == off ]] && exit
+  # the pane gets 70 columns; a pane too narrow for that is halved
+  cols=70
+  width=$(herdr pane layout --pane $HERDR_PANE_ID | jq --arg p $HERDR_PANE_ID '.result.layout.panes[] | select(.pane_id == $p) | .rect.width')
+  ratio=0.5; (( width >= 2 * cols )) && ratio=$(( 1.0 * (width - cols) / width ))
+  pane=$(herdr pane split $HERDR_PANE_ID --direction right --ratio $ratio --no-focus | jq -r '.result.pane.pane_id // empty')
+  [[ -n $pane ]] || { echo "split failed"; exit 2 }
+  print -r -- $pane >$state
+  herdr pane rename $pane commands >/dev/null
+  herdr pane run $pane "exec herdr-mirror watch $HERDR_PANE_ID" >/dev/null
+  ;;
+title)
+  # the description waits in $dir/<Claude pane>.<md5 of the command> until the command runs
+  [[ -e $log ]] || exit 0
+  eval "$(jq -r '.tool_input | "cmd=\(.command | @sh) title=\(.description // "" | @sh)"')"
+  print -r -- $title >$dir/$key.$(md5 -qs "$cmd")
+  ;;
+watch)
+  key=${2//:/-}; log=$dir/$key.log
+  trap 'trap - EXIT HUP INT TERM; rm -f $dir/$key.*(N); kill 0' EXIT HUP INT TERM
+  : >>$log
+  tail -F $log &
+  # close with the Claude pane
+  while herdr pane get $2 >/dev/null 2>&1; do sleep 2; done
+  ;;
+*)
+  # Claude Code's Bash tool sends `<setup> && eval '<command>' < /dev/null && pwd -P >| <file>`;
+  # its hooks and MCP servers run untouched
+  [[ $1 == *' && eval '*' && pwd -P >| '* && -e $log ]] || exec /bin/zsh -c "$1"
+  cmd=${1#* && eval }; cmd=${cmd% && pwd -P >| *}; cmd=${(Q)${cmd% < /dev/null}}
+  # each command under its title on a band across the pane (Catppuccin surface2), or on the band itself
+  t=$dir/$key.$(md5 -qs "$cmd") title=
+  [[ -r $t ]] && title=$(<$t) && rm -f $t
+  band=$'\e[48;2;88;91;112m'
+  [[ -n $title ]] && band+=$'\e[97m '$title$'\e[K\e[0m\n'
+  print -r -- $'\n\n'$band$'\e[36m❯\e[39m '${cmd//$'\n'/$'\e[K\n'}$'\e[K\e[0m' >>$log
+  /bin/zsh -c "$1" 2>&1 | tee -a $log
+  code=$pipestatus[1]
+  (( code )) && print -r -- $'\e[31mexit '$code$'\e[0m' >>$log
+  exit $code
+  ;;
+esac

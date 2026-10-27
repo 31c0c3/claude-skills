@@ -33,4 +33,4 @@ Sessions, workspaces, renames, moving panes, driving an existing agent: load the
 
 ## Editing the scripts
 
-`herdr-agent` lives in `~/Library/Mobile Documents/com~apple~CloudDocs/Productivity/`, symlinked from `~/.local/bin/`, so an edit there is live at once. `herdr-mirror` is a real file in `~/.local/bin/`: Claude Code ignores a shell prefix that resolves into a directory the session can write.
+`herdr-agent` lives in `~/Library/Mobile Documents/com~apple~CloudDocs/Productivity/`, symlinked from `~/.local/bin/`, so an edit there is live at once. `herdr-mirror` is edited here, in `herdr-run/herdr-mirror`, then checked with `zsh -n` (every Bash call goes through it) and installed with `install -m 755 herdr-run/herdr-mirror ~/.local/bin/herdr-mirror`. The installed one is a copy, not a symlink: a session working in `claude-tooling` can write here, and Claude Code ignores a shell prefix that resolves into a directory the session can write.
