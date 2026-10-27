@@ -14,7 +14,8 @@ Closing loses the chat; files and commits stay.
    - a request not done or half done
    - a proposal or question waiting on my answer; an offer I never
      answered, such as `commit`
-   - a background task, agent or loop still running
+   - a background task, agent or loop still running; a tab opened by
+     `herdr-handoff` owns its work and stays off the list
    - our changes uncommitted: `git status --short` in each repo touched
    - a branch, worktree or temp file made for this session
    - a follow-up said only in chat
