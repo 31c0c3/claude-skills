@@ -8,11 +8,11 @@ description: Inside Herdr (HERDR_ENV=1): the user watching your commands live in
 ## Commands mirrored in the right pane
 
 ```sh
-herdr-mirror commands on    # the user asks to watch your commands
+herdr-mirror commands on    # the user closed it and asks for it back
 herdr-mirror commands off   # the user asks to stop
 ```
 
-The `commands` pane right of yours shows each Bash command you run, live, with its output and `exit N` on failure. A project hook may have opened it already. Run commands as plain Bash calls: the mirror is automatic.
+The `commands` pane right of yours shows each Bash command you run, live, with its output and `exit N` on failure. A `SessionStart` hook in `~/.claude/settings.json` opens it when a Claude session starts or resumes in Herdr; `/clear` and compaction leave a closed pane closed. Run commands as plain Bash calls: the mirror is automatic.
 
 - The pane is narrow: one step per call.
 - A script you write for the pane prints a short line before each slow step (`flush=True` in Python), so the user sees it working, and one item per line to fit the pane, addresses in full. A filter piped after it flushes per line too, as `grep --line-buffered`.

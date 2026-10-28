@@ -22,8 +22,8 @@ commands)
     exit
   fi
   [[ $2 == off ]] && exit
-  # the pane gets 70 columns; a pane too narrow for that is halved
-  cols=70
+  # the pane gets 82 columns, 80 inside its border; a pane too narrow for that is halved
+  cols=82
   width=$(herdr pane layout --pane $HERDR_PANE_ID | jq --arg p $HERDR_PANE_ID '.result.layout.panes[] | select(.pane_id == $p) | .rect.width')
   ratio=0.5; (( width >= 2 * cols )) && ratio=$(( 1.0 * (width - cols) / width ))
   pane=$(herdr pane split $HERDR_PANE_ID --direction right --ratio $ratio --no-focus | jq -r '.result.pane.pane_id // empty')
@@ -42,9 +42,11 @@ watch)
   key=${2//:/-}; log=$dir/$key.log
   trap 'trap - EXIT HUP INT TERM; rm -f $dir/$key.*(N); kill 0' EXIT HUP INT TERM
   : >>$log
-  tail -F $log &
   # close with the Claude pane
-  while herdr pane get $2 >/dev/null 2>&1; do sleep 2; done
+  { while herdr pane get $2 >/dev/null 2>&1; do sleep 2; done; kill 0 } &
+  # moor follows the log while on its last line and scrolls by line; q closes the pane.
+  # No status bar: on a never-ending input its spinner animates forever ('=' shows it)
+  tail -F -n +1 $log | moor --follow --wrap --no-linenumbers --no-statusbar
   ;;
 *)
   # Claude Code's Bash tool sends `<setup> && eval '<command>' < /dev/null && pwd -P >| <file>`;
