@@ -22,9 +22,6 @@ allowed-tools: Bash(git status:*), Bash(git diff:*), Bash(git add:*)
    `git commit -m "…" -- <files>` commits only yours and leaves theirs
    staged.
 
-One command per call. Permission rules match the whole command string, so a
-chain with `&&` or `;` can't be allowlisted.
-
 ## Message
 
 One short line, imperative, no trailing period. A body only when I ask for
