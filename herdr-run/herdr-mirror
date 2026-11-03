@@ -3,7 +3,7 @@
 #   herdr-mirror commands [on|off]    from Claude's pane: toggle the commands pane
 #   herdr-mirror '<command>'          Claude Code's CLAUDE_CODE_SHELL_PREFIX
 #   herdr-mirror title                Claude Code's PreToolUse hook for Bash: keeps the call's description
-#                                     as the command's title in the pane
+#                                     as the command's title in the pane, refuses a call without one
 #   herdr-mirror watch <pane>         the pane's own loop, started by the toggle
 # Commands are mirrored only while the commands pane is open, else run untouched.
 # Must be a real file outside any directory an agent session can write, or Claude Code ignores it.
@@ -36,6 +36,8 @@ title)
   # the description waits in $dir/<Claude pane>.<md5 of the command> until the command runs
   [[ -e $log ]] || exit 0
   eval "$(jq -r '.tool_input | "cmd=\(.command | @sh) title=\(.description // "" | @sh)"')"
+  # a call without one is refused: Claude resends it with its title
+  [[ -n $title ]] || { print -u2 "Add a description: the commands pane shows it as the command's title."; exit 2 }
   print -r -- $title >$dir/$key.$(md5 -qs "$cmd")
   ;;
 watch)
