@@ -14,11 +14,14 @@ Closing loses the chat; files and commits stay.
    - a request not done or half done
    - a proposal or question waiting on my answer; an offer I never
      answered, such as `commit`
-   - a background task, agent or loop still running; a tab opened by
-     `herdr-handoff` owns its work and stays off the list
+   - a background task, agent or loop still running
    - our changes uncommitted: `git status --short` in each repo touched
    - a branch, worktree or temp file made for this session
    - a follow-up said only in chat
+
+   Work another session owns stays off the list: a tab opened by
+   `herdr-handoff`, or a session that took the work on, as one I briefed
+   that answered with its plan. Its own chat holds it.
 2. Reply in this shape:
    **Session:** one line: what it was about and what got done.
    **Left:** each loose end, costliest to lose first: what it is and the
