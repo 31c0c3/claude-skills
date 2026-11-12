@@ -1,6 +1,6 @@
 ---
 name: distill
-description: Distill the session's lessons into the repo. Offer it when the work is done; run it on yes.
+description: Distill the session's lessons into the repo. Offer it when the work is done and left a lesson the code, its comments and docs don't already keep; run it on yes.
 allowed-tools: Bash(git log:*), Bash(git status:*), Bash(git diff:*), Bash(gh issue list:*)
 ---
 
