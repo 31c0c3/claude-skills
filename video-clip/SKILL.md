@@ -5,8 +5,7 @@ description: Cut a clip from a video (a link yt-dlp can fetch, or a local file) 
 
 # Video clip
 
-Tools: `yt-dlp`, `ffmpeg`, `ffprobe` (Homebrew). Write the deliverable to
-`~/Downloads`.
+Tools: `yt-dlp`, `ffmpeg`, `ffprobe` (Homebrew).
 
 1. **Destination**: unstated, ask with the three below as options; it sets
    the frame, the encode and the hand-off.
@@ -51,8 +50,8 @@ Tools: `yt-dlp`, `ffmpeg`, `ffprobe` (Homebrew). Write the deliverable to
 - Vertical 1080×1920: `crop=ih*9/16:ih:X:0`.
 - A 9:16 canvas with the square padded in, only on request.
 - Tips: IG Settings → Data usage and media quality → Upload at highest
-  quality; move the file by AirDrop; in the Reel editor, pinch a square back
-  out if IG zooms it to fill.
+  quality; on the phone the file is in Files → iCloud Drive → Downloads; in
+  the Reel editor, pinch a square back out if IG zooms it to fill.
 
 **Telegram**, CRF 20: source aspect, capped at 1080p:
 `scale=-2:'min(1080,ih)'`. Tip: turn compression off when sending, so
