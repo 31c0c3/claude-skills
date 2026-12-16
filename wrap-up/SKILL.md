@@ -1,7 +1,6 @@
 ---
 name: wrap-up
-description: Before closing a session: what it was about and what's left.
-disable-model-invocation: true
+description: Wrap up a session before closing: what it was about and what's left. Use when I ask to wrap up or say I'm closing the session.
 ---
 
 # Wrap-up
@@ -22,6 +21,10 @@ Closing loses the chat; files and commits stay.
    Work another session owns stays off the list: a tab opened by
    `herdr-handoff`, or a session that took the work on, as one I briefed
    that answered with its plan. Its own chat holds it.
+
+   A **blocker** is a loose end closing destroys: a task still running, or
+   work I asked for or agreed to that lives only in this chat. Files on
+   disk, uncommitted ones too, and offers I never took up stay loose ends.
 2. Reply in this shape:
    **Session:** one line: what it was about and what got done.
    **Left:** each loose end, costliest to lose first: what it is and the
@@ -33,8 +36,8 @@ Closing loses the chat; files and commits stay.
    Omit it when none fits.
    **Bottom line:** the verdict alone, on its own line after a blank line,
    exactly one of:
-   - `✓ Safe to close`
-   - `✗ Not safe to close: <loose ends, a few words each>`
+   - `✓ Safe to close`: no blocker, whatever Left holds
+   - `✗ Not safe to close: <blockers, a few words each>`
 
    Reasons and checks behind the verdict go in Session or Left.
 3. On my yes, close them in order; a follow-up I defer goes to the repo's
