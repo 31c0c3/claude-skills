@@ -44,11 +44,11 @@ watch)
   key=${2//:/-}; log=$dir/$key.log
   trap 'trap - EXIT HUP INT TERM; rm -f $dir/$key.*(N); kill 0' EXIT HUP INT TERM
   : >>$log
-  # close with the Claude pane
-  { while herdr pane get $2 >/dev/null 2>&1; do sleep 2; done; kill 0 } &
-  # moor follows the log while on its last line and scrolls by line; q closes the pane.
-  # No status bar: on a never-ending input its spinner animates forever ('=' shows it)
-  tail -F -n +1 $log | moor --follow --wrap --no-linenumbers --no-statusbar
+  # close with the Claude pane; every pane of every session runs this check, so not too often
+  { while herdr pane get $2 >/dev/null 2>&1; do sleep 30; done; kill 0 } &
+  # plain tail sleeps until the log grows: a pager here (moor) cost ~1% CPU per idle pane.
+  # Scroll with Herdr's scrollback; ctrl-c closes the pane
+  tail -F -n +1 $log
   ;;
 *)
   # Claude Code's Bash tool sends `<setup> && eval '<command>' < /dev/null && pwd -P >| <file>`;
@@ -61,7 +61,8 @@ watch)
   band=$'\e[48;2;88;91;112m'
   [[ -n $title ]] && band+=$'\e[97m '$title$'\e[K\e[0m\n'
   print -r -- $'\n\n'$band$'\e[36m❯\e[39m '${cmd//$'\n'/$'\e[K\n'}$'\e[K\e[0m' >>$log
-  /bin/zsh -c "$1" 2>&1 | tee -a $log
+  # output to a pipe gets 80 columns by default; the pane's scrollbar leaves 79 inside its border
+  COLUMNS=78 /bin/zsh -c "$1" 2>&1 | tee -a $log
   code=$pipestatus[1]
   (( code )) && print -r -- $'\e[31mexit '$code$'\e[0m' >>$log
   exit $code
