@@ -7,14 +7,19 @@ description: Cut a clip from a video (a link yt-dlp can fetch, or a local file) 
 
 Tools: `yt-dlp`, `ffmpeg`, `ffprobe` (Homebrew).
 
-1. **Destination**: unstated, ask with the three below as options; it sets
-   the frame, the encode and the hand-off.
+1. **Destination**: unstated, ask, Instagram square first; it sets the
+   frame, the encode and the hand-off.
 2. **Probe the source.**
    - Link (any site yt-dlp supports): `yt-dlp --print "%(title)s | %(width)sx%(height)s | %(duration_string)s" "<url>"`.
      Quote the URL: zsh globs the `?`. JS-challenge or signature warnings
      mean yt-dlp is stale: `brew upgrade yt-dlp`.
    - Local file: `ffprobe -v error -show_entries format=duration:stream=codec_name,width,height -of compact <file>`.
 3. **Get the range.**
+   - Given as words or a topic: YouTube's auto-captions time every word.
+     `yt-dlp -q --skip-download --write-auto-subs --sub-langs ".*-orig" --sub-format json3 -o "<dir>/subs.%(ext)s" "<url>"`
+     (more languages get HTTP 429); a word's time is its event's `tStartMs`
+     plus its own `tOffsetMs`. Offer 2-3 starts, each with its quote and
+     length, in one ask with the destination.
    - Link: `yt-dlp --download-sections "*7:13-7:46" --force-keyframes-at-cuts -f "bv*[height<=2160]+ba/b" --merge-output-format mkv -o "<dir>/clip.%(ext)s" "<url>"`.
      The forced keyframes re-encode the video once (H.264, AC3 audio). When
      the end may move, download to the end (`*7:13-inf`) and cut locally:
@@ -25,7 +30,14 @@ Tools: `yt-dlp`, `ffmpeg`, `ffprobe` (Homebrew).
    Track where the subject sits; preview a crop by putting `crop=W:H:X:0`
    before `scale`. Brew's ffmpeg has no `drawtext`: tell frames apart by
    tile order.
-5. **End on the bar line** when the cut lands in music or the end is "after
+   Several camera angles: a crop X per shot. List the cuts with
+   `-vf "scale=480:-2,select='gt(scene,0.2)',showinfo" -f null -`, switch X
+   half a frame early, `crop=W:H:'if(lt(t,T1),X1,if(lt(t,T2),X2,X3))':0`, and
+   check the frames either side of each cut in the output.
+5. **Cut speech in a pause**: captions run ~0.1 s off and miss words. Find
+   pauses with `silencedetect=noise=-32dB:d=0.2`; where speech runs on, take
+   the quietest 20 ms by `astats` RMS. Fade audio 0.02 s in, 0.1 s out.
+6. **End on the bar line** when the cut lands in music or the end is "after
    X happens":
    - Contact-sheet the tail at `fps=1`: find where the action ends and any
      title card or blur after it; end before those.
@@ -35,12 +47,12 @@ Tools: `yt-dlp`, `ffmpeg`, `ffprobe` (Homebrew).
      strong onsets every 4th beat.
    - Cut ~0.05 s before a downbeat, fading out (times relative to the clip):
      `fade=t=out:st=END-0.5:d=0.5` and `afade=t=out:st=END-0.7:d=0.7`.
-6. **Encode** to MP4 per destination. The shared flags:
+7. **Encode** to MP4 per destination. The shared flags:
    `-c:v libx264 -preset slow -profile:v high -pix_fmt yuv420p -colorspace bt709 -color_primaries bt709 -color_trc bt709 -c:a aac -b:a 192k -ar 48000 -movflags +faststart`,
    with `flags=lanczos,setsar=1` on the scale. Done when `ffprobe` (one
    input per call) shows the expected size and duration, and a contact sheet
    of the output looks right.
-7. **Hand off** with the destination's tips.
+8. **Hand off** with the destination's tips.
 
 ## Destinations
 
