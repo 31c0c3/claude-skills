@@ -37,6 +37,10 @@ Tools: `yt-dlp`, `ffmpeg`, `ffprobe` (Homebrew).
 5. **Cut speech in a pause**: captions run ~0.1 s off and miss words. Find
    pauses with `silencedetect=noise=-32dB:d=0.2`; where speech runs on, take
    the quietest 20 ms by `astats` RMS. Fade audio 0.02 s in, 0.1 s out.
+   Then check the words at both edges, captions drop swearing:
+   `uv run ~/Projects/video-transcribe/transcribe_mlx.py <audio> -o <dir>/words --words`
+   (turbo; `--language` when not Russian). Tell the user of any the captions
+   miss.
 6. **End on the bar line** when the cut lands in music or the end is "after
    X happens":
    - Contact-sheet the tail at `fps=1`: find where the action ends and any
